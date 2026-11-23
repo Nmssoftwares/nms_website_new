@@ -27,6 +27,16 @@ class Project extends Model
         return $this->image_path ? asset('storage/' . $this->image_path) : null;
     }
 
+    public function hasImage(): bool
+    {
+        return !empty($this->image_path);
+    }
+
+    public function scopeWithImage($query)
+    {
+        return $query->whereNotNull('image_path')->where('image_path', '!=', '');
+    }
+
     public function techStackList(): array
     {
         if (!$this->tech_stack) {

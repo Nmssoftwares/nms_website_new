@@ -11,10 +11,11 @@
     <div class="sec-head"><h2>Projects</h2><p>A few of the systems we've designed and shipped.</p></div>
 
     @php
-      $typesInUse = $projects->pluck('type')->unique()->filter()->values();
+      $visibleProjects = $projects->filter(fn ($p) => !empty($p->image_path))->values();
+      $typesInUse = $visibleProjects->pluck('type')->unique()->filter()->values();
     @endphp
 
-    @if($projects->isNotEmpty() && $typesInUse->count() > 1)
+    @if($visibleProjects->isNotEmpty() && $typesInUse->count() > 1)
       <div class="fp-tabs" role="tablist">
         <button type="button" class="fp-tab is-active" data-filter="all">All</button>
         @foreach(\App\Models\Project::TYPES as $value => $label)
@@ -26,7 +27,7 @@
     @endif
 
     <div class="fp-grid">
-      @if($projects->isEmpty())
+      @if($visibleProjects->isEmpty())
         @for($i = 0; $i < 4; $i++)
           <article class="fp-card">
             <div class="fp-media fp-media--skel">
@@ -46,7 +47,7 @@
           </article>
         @endfor
       @else
-        @foreach($projects as $i => $project)
+        @foreach($visibleProjects as $i => $project)
           <article class="fp-card" data-type="{{ $project->type }}">
             <div class="fp-media">
               @if($project->imageUrl())
