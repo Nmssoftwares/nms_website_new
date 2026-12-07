@@ -32,3 +32,16 @@
 .fp-tab.is-active{color:#fff;background:linear-gradient(90deg,var(--nm-a),var(--nm-b));border-color:transparent}
 .fp-card.is-hidden{display:none}
 .fp-links{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
+
+/* ---- Side-scrolling projects slideshow ---- */
+.fp-marquee{position:relative;overflow:hidden;padding:14px 0 34px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+.fp-track{display:flex;width:max-content}
+.fp-marquee .fp-card{flex:0 0 380px;width:380px;margin-right:28px}
+.fp-track.is-running{animation:fp-scroll var(--fp-dur,60s) linear infinite}
+.fp-marquee:hover .fp-track,.fp-marquee:focus-within .fp-track{animation-play-state:paused}
+@keyframes fp-scroll{to{transform:translateX(-50%)}}
+.fp-marquee.is-static{-webkit-mask-image:none;mask-image:none}
+.fp-marquee.is-static .fp-track{width:100%;justify-content:center}
+.fp-marquee.is-static .fp-card{margin:0 14px}
+@media (max-width:760px){.fp-marquee .fp-card{flex-basis:82vw;width:82vw}}
+@media (prefers-reduced-motion:reduce){.fp-marquee{overflow-x:auto;-webkit-mask-image:none;mask-image:none}.fp-track.is-running{animation:none}}

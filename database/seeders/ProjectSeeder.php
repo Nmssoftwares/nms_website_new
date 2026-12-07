@@ -12,8 +12,15 @@ class ProjectSeeder extends Seeder
 {
     public function run(): void
     {
+        // Remove the old sample projects if they are still in the database
+        Project::whereIn('title', [
+            'Healthcare Analytics Platform',
+            'Medical Device Control System',
+            'Healthcare Management Suite',
+            'Medical Procedure Planning System',
+        ])->delete();
+
         $projects = [
-            // ---- New projects (image taken from public/images, or downloaded if missing) ----
             [
                 'title'       => 'Offnexa — Office Management System',
                 'category'    => 'ERP · SaaS',
@@ -36,49 +43,12 @@ class ProjectSeeder extends Seeder
                 'image_url'   => 'https://omconstructionworks.in/storage/seed/site/hero_bg.png',
                 'image_file'  => 'omconstruction.png',
             ],
-
-            // ---- Existing sample projects (no image) ----
-            [
-                'title' => 'Healthcare Analytics Platform',
-                'category' => 'Healthcare · Analytics',
-                'type' => 'software',
-                'description' => 'A comprehensive analytics platform for healthcare providers, featuring advanced data visualization, predictive analytics, and real-time monitoring. Enhances patient care and operational efficiency.',
-                'tech_stack' => 'React, Node.js, Python, TensorFlow',
-                'sort_order' => 3,
-            ],
-            [
-                'title' => 'Medical Device Control System',
-                'category' => 'Medical Devices',
-                'type' => 'hardware',
-                'description' => 'Machine-learning powered control system for medical devices with monitoring, predictive maintenance, and high-precision workflow automation.',
-                'tech_stack' => 'Python, TensorFlow, C++, ROS',
-                'sort_order' => 4,
-            ],
-            [
-                'title' => 'Healthcare Management Suite',
-                'category' => 'Enterprise Healthcare',
-                'type' => 'software',
-                'description' => 'Enterprise healthcare suite with AI-based decision support, patient management, operations monitoring and advanced procedure optimization.',
-                'tech_stack' => 'Python, PyTorch, ROS, C++',
-                'sort_order' => 5,
-            ],
-            [
-                'title' => 'Medical Procedure Planning System',
-                'category' => 'Surgical Planning',
-                'type' => 'software',
-                'description' => 'AI-assisted planning tool with real-time monitoring, surgery simulation and resource optimization.',
-                'tech_stack' => 'Python, TensorFlow, ROS, CUDA',
-                'sort_order' => 6,
-            ],
         ];
 
         foreach ($projects as $data) {
-            // Add the image only for projects that have one
-            if (isset($data['image_url'])) {
-                $path = $this->storeImage($data['image_url'], $data['image_file']);
-                if ($path) {
-                    $data['image_path'] = $path;
-                }
+            $path = $this->storeImage($data['image_url'], $data['image_file']);
+            if ($path) {
+                $data['image_path'] = $path;
             }
             unset($data['image_url'], $data['image_file']);
 

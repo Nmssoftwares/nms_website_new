@@ -11,11 +11,10 @@
     <div class="sec-head"><h2>Projects</h2><p>A few of the systems we've designed and shipped.</p></div>
 
     @php
-      $visibleProjects = $projects->filter(fn ($p) => !empty($p->image_path))->values();
-      $typesInUse = $visibleProjects->pluck('type')->unique()->filter()->values();
+      $typesInUse = $projects->pluck('type')->unique()->filter()->values();
     @endphp
 
-    @if($visibleProjects->isNotEmpty() && $typesInUse->count() > 1)
+    @if($projects->isNotEmpty() && $typesInUse->count() > 1)
       <div class="fp-tabs" role="tablist">
         <button type="button" class="fp-tab is-active" data-filter="all">All</button>
         @foreach(\App\Models\Project::TYPES as $value => $label)
@@ -26,8 +25,9 @@
       </div>
     @endif
 
-    <div class="fp-grid">
-      @if($visibleProjects->isEmpty())
+    @if($projects->isEmpty())
+      {{-- placeholder cards (no slideshow until a project exists) --}}
+      <div class="fp-grid">
         @for($i = 0; $i < 4; $i++)
           <article class="fp-card">
             <div class="fp-media fp-media--skel">
@@ -46,34 +46,38 @@
             </div>
           </article>
         @endfor
-      @else
-        @foreach($visibleProjects as $i => $project)
-          <article class="fp-card" data-type="{{ $project->type }}">
-            <div class="fp-media">
-              @if($project->imageUrl())
-                <img src="{{ $project->imageUrl() }}" alt="{{ $project->title }}" loading="lazy">
-              @endif
-              <div class="fp-num">{{ sprintf('%02d', $i + 1) }}</div>
-              <div class="fp-cat">{{ $project->typeLabel() }}@if($project->category) · {{ $project->category }}@endif</div>
-            </div>
-            <div class="fp-body">
-              <h3>{{ $project->title }}</h3>
-              @if($project->description)
-                <p>{{ $project->description }}</p>
-              @endif
-              @if($project->techStackList())
-                <div class="fp-stack">@foreach($project->techStackList() as $tech)<span>{{ $tech }}</span>@endforeach</div>
-              @endif
-              <div class="fp-links">
-                @if($project->website_url)
-                  <a href="{{ $project->website_url }}" class="fp-link" target="_blank" rel="noopener">Visit website <span>↗</span></a>
+      </div>
+    @else
+      <div class="fp-marquee">
+        <div class="fp-track">
+          @foreach($projects as $i => $project)
+            <article class="fp-card" data-type="{{ $project->type }}">
+              <div class="fp-media">
+                @if($project->imageUrl())
+                  <img src="{{ $project->imageUrl() }}" alt="{{ $project->title }}" loading="lazy">
                 @endif
-                <a href="#contact" class="fp-link">Discuss a similar project <span>→</span></a>
+                <div class="fp-num">{{ sprintf('%02d', $i + 1) }}</div>
+                <div class="fp-cat">{{ $project->typeLabel() }}@if($project->category) · {{ $project->category }}@endif</div>
               </div>
-            </div>
-          </article>
-        @endforeach
-      @endif
-    </div>
+              <div class="fp-body">
+                <h3>{{ $project->title }}</h3>
+                @if($project->description)
+                  <p>{{ $project->description }}</p>
+                @endif
+                @if($project->techStackList())
+                  <div class="fp-stack">@foreach($project->techStackList() as $tech)<span>{{ $tech }}</span>@endforeach</div>
+                @endif
+                <div class="fp-links">
+                  @if($project->website_url)
+                    <a href="{{ $project->website_url }}" class="fp-link" target="_blank" rel="noopener">Visit website <span>↗</span></a>
+                  @endif
+                  <a href="#contact" class="fp-link">Discuss a similar project <span>→</span></a>
+                </div>
+              </div>
+            </article>
+          @endforeach
+        </div>
+      </div>
+    @endif
   </div>
 </section>
