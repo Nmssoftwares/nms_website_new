@@ -37,9 +37,9 @@
           <li><a href="mailto:info@nmssoftwares.com">
             <span class="nmf-chip"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg></span>
             info@nmssoftwares.com</a></li>
-          <li><a href="tel:+919558466409">
+          <li><a href="tel:+919558488409">
             <span class="nmf-chip"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></span>
-            +91 95584 66409</a></li>
+            +91 95584 88409</a></li>
         </ul>
       </div>
     </div>

@@ -25,7 +25,7 @@ class AppServiceProvider extends ServiceProvider
         $shared = null;
 
         View::composer(
-            ['partials.header', 'partials.footer', 'partials.theme', 'admin.layout', 'auth.login', 'sections.hero'],
+            ['partials.header', 'partials.footer', 'partials.theme', 'admin.layout', 'auth.login', 'landing.header', 'landing.footer'],
             function ($view) use (&$shared) {
                 $shared ??= $this->siteSettings();
                 $view->with($shared);
@@ -43,6 +43,7 @@ class AppServiceProvider extends ServiceProvider
 
         return [
             'siteLogo'      => $setting?->logoUrl(),
+            'landingLogo'   => $setting?->logoUrl('light'),
             'bgImage'       => $setting?->bgImageUrl(),
             'bgStyle'       => $setting?->bgStyle() ?? '',
             'bgVeil'        => $setting?->bgVeil() ?? '0.55',

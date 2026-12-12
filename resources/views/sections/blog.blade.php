@@ -1,25 +1,22 @@
-<section class="section reveal dz dz2 dzr" id="blog">
-  <div class="wrap">
-    <div class="sec-head">
-      <h2>From the blog</h2>
-      <p>Latest posts from our team.</p>
+<section class="band band-muted" id="blog" aria-labelledby="blog-title">
+  <div class="shell">
+    <div class="section-heading heading-with-link">
+      <div>
+        <h2 id="blog-title">From the Blog</h2>
+        @if($latestPosts->isNotEmpty())<p class="section-lead">Notes on software engineering, data systems, and automation.</p>@endif
+      </div>
+      <a href="{{ route('blog.index') }}" class="text-link">View all posts <x-landing-icon name="arrow-right" /></a>
     </div>
-    <div class="blog-grid">
-      @forelse($latestPosts as $post)
-        <a href="{{ route('blog.show', $post->slug) }}" class="blog-card">
-          <div class="date">{{ $post->published_at?->format('M j, Y') }}</div>
-          <h3>{{ $post->title }}</h3>
-          <p>{{ $post->excerpt }}</p>
-          <div class="read">Read post →</div>
-        </a>
-      @empty
-        <p class="blog-empty">No posts yet — add posts from the admin panel.</p>
-      @endforelse
-    </div>
-
     @if($latestPosts->isNotEmpty())
-      <div class="blog-more">
-        <a href="{{ route('blog.index') }}">View all posts →</a>
+      <div class="three-grid blog-grid">
+        @foreach($latestPosts as $post)
+          <article class="content-card blog-card">
+            @if($post->published_at)<time datetime="{{ $post->published_at->toDateString() }}">{{ $post->published_at->format('M j, Y') }}</time>@endif
+            <h3>{{ $post->title }}</h3>
+            @if($post->excerpt)<p>{{ $post->excerpt }}</p>@endif
+            <a href="{{ route('blog.show', $post->slug) }}" class="text-link" aria-label="Read {{ $post->title }}">Read post <x-landing-icon name="arrow-right" /></a>
+          </article>
+        @endforeach
       </div>
     @endif
   </div>
