@@ -26,23 +26,23 @@
               </div>
 
               <div class="ct-ly" style="--z:-30px" aria-hidden="true">
-                <img class="ct-img ct-drift" src="{{ asset('images/contact3d/ct-back.png') }}" alt="">
+                <img class="ct-img ct-drift" src="{{ asset('images/contact3d/ct-back.png') }}" loading="lazy" decoding="async" alt="">
               </div>
 
               <div class="ct-ly" style="--z:30px">
-                <img class="ct-img ct-breathe" src="{{ asset('images/contact3d/ct-boy.png') }}" alt="">
+                <img class="ct-img ct-breathe" src="{{ asset('images/contact3d/ct-boy.png') }}" loading="lazy" decoding="async" alt="">
               </div>
 
               <div class="ct-ly" style="--z:95px" aria-hidden="true">
-                <img class="ct-img ct-bob" style="--o:20.6% 25.2%;--y:-14px;--t:5s" src="{{ asset('images/contact3d/ct-phone.png') }}" alt="">
+                <img class="ct-img ct-bob" style="--o:20.6% 25.2%;--y:-14px;--t:5s" src="{{ asset('images/contact3d/ct-phone.png') }}" loading="lazy" decoding="async" alt="">
               </div>
 
               <div class="ct-ly" style="--z:80px" aria-hidden="true">
-                <img class="ct-img ct-bob" style="--o:81.8% 33.4%;--y:-12px;--t:6s;--d:-2s" src="{{ asset('images/contact3d/ct-plane.png') }}" alt="">
+                <img class="ct-img ct-bob" style="--o:81.8% 33.4%;--y:-12px;--t:6s;--d:-2s" src="{{ asset('images/contact3d/ct-plane.png') }}" loading="lazy" decoding="async" alt="">
               </div>
 
               <div class="ct-ly" style="--z:65px" aria-hidden="true">
-                <img class="ct-img ct-bob" style="--o:77.6% 81.2%;--y:-8px;--t:4.5s;--d:-1s" src="{{ asset('images/contact3d/ct-mail.png') }}" alt="">
+                <img class="ct-img ct-bob" style="--o:77.6% 81.2%;--y:-8px;--t:4.5s;--d:-1s" src="{{ asset('images/contact3d/ct-mail.png') }}" loading="lazy" decoding="async" alt="">
               </div>
 
             </div>
@@ -75,55 +75,55 @@
       </div>
 
       {{-- ============ RIGHT: form ============ --}}
-      <form class="contact-form" id="contact-form" method="POST" action="{{ route('contact.store') }}">
+      <form class="contact-form" id="contact-form" method="POST" action="{{ route('contact.store') }}" data-token-url="{{ route('contact.token') }}">
         @csrf
         <h3 class="cf-title">Ready to get started?</h3>
         <p class="cf-sub">Tell us about your project and we'll get back to you.</p>
 
         @if(session('contact_success'))
-          <div class="contact-ok">{{ session('contact_success') }}</div>
+          <div class="contact-ok" role="status">{{ session('contact_success') }}</div>
         @endif
 
         {{-- Filled in by main.js when the form is sent without reloading the page --}}
-        <div class="contact-ok" id="cf-status" role="status" aria-live="polite" hidden></div>
+        <div class="contact-ok{{ $errors->any() ? ' is-error' : '' }}" id="cf-status" role="status" @if(! $errors->any()) hidden @endif>@if($errors->any()) Please correct the fields below and try again. @endif</div>
 
         <input type="text" name="company_site_check" class="contact-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
 
         <div class="row2">
           <div class="field">
             <label for="c-name">Name</label>
-            <input id="c-name" type="text" name="name" value="{{ old('name') }}" placeholder="Your name" required>
-            @error('name')<div class="err">{{ $message }}</div>@enderror
+            <input id="c-name" maxlength="120" autocomplete="name" @error('name') aria-invalid="true" aria-describedby="c-name-error" @enderror type="text" name="name" value="{{ old('name') }}" placeholder="Your name" required>
+            @error('name')<div class="err" id="c-name-error" data-contact-error>{{ $message }}</div>@enderror
           </div>
           <div class="field">
             <label for="c-email">Email</label>
-            <input id="c-email" type="email" name="email" value="{{ old('email') }}" placeholder="you@company.com" required>
-            @error('email')<div class="err">{{ $message }}</div>@enderror
+            <input id="c-email" maxlength="190" autocomplete="email" @error('email') aria-invalid="true" aria-describedby="c-email-error" @enderror type="email" name="email" value="{{ old('email') }}" placeholder="you@company.com" required>
+            @error('email')<div class="err" id="c-email-error" data-contact-error>{{ $message }}</div>@enderror
           </div>
         </div>
 
         <div class="row2">
           <div class="field">
             <label for="c-phone">Phone (optional)</label>
-            <input id="c-phone" type="text" name="phone" value="{{ old('phone') }}" placeholder="+91 ...">
-            @error('phone')<div class="err">{{ $message }}</div>@enderror
+            <input id="c-phone" maxlength="40" autocomplete="tel" @error('phone') aria-invalid="true" aria-describedby="c-phone-error" @enderror type="tel" name="phone" value="{{ old('phone') }}" placeholder="+91 ...">
+            @error('phone')<div class="err" id="c-phone-error" data-contact-error>{{ $message }}</div>@enderror
           </div>
           <div class="field">
             <label for="c-service">Service</label>
-            <select id="c-service" name="service">
+            <select id="c-service" @error('service') aria-invalid="true" aria-describedby="c-service-error" @enderror name="service">
               <option value="">Select a service</option>
               @foreach(['Custom Software Development','Web Development','Mobile App Development','IT Consulting','Data Analytics & BI','Cloud Solutions','AI & Machine Learning','Robotics & Automation'] as $svc)
                 <option value="{{ $svc }}" @selected(old('service') === $svc)>{{ $svc }}</option>
               @endforeach
             </select>
-            @error('service')<div class="err">{{ $message }}</div>@enderror
+            @error('service')<div class="err" id="c-service-error" data-contact-error>{{ $message }}</div>@enderror
           </div>
         </div>
 
         <div class="field">
           <label for="c-message">Message</label>
-          <textarea id="c-message" name="message" placeholder="Tell us about your idea..." required>{{ old('message') }}</textarea>
-          @error('message')<div class="err">{{ $message }}</div>@enderror
+          <textarea id="c-message" maxlength="5000" @error('message') aria-invalid="true" aria-describedby="c-message-error" @enderror name="message" placeholder="Tell us about your idea..." required>{{ old('message') }}</textarea>
+          @error('message')<div class="err" id="c-message-error" data-contact-error>{{ $message }}</div>@enderror
         </div>
 
         <button type="submit" class="btn btn-solid cf-btn">Send message</button>

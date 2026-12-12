@@ -27,11 +27,9 @@ class ProjectController extends Controller
         $data = $this->validateData($request);
         unset($data['image']);
 
-        if ($path = $this->replaceUpload($request, 'image', 'projects')) {
-            $data['image_path'] = $path;
-        }
-
-        Project::create($data);
+        $this->saveWithUploads(new Project, $data, [
+            'image_path' => [$request->file('image'), 'projects', 'image'],
+        ]);
 
         return redirect()->route('admin.projects.index')->with('status', 'Project added.');
     }
@@ -46,26 +44,23 @@ class ProjectController extends Controller
         $data = $this->validateData($request);
         unset($data['image']);
 
-        if ($path = $this->replaceUpload($request, 'image', 'projects', $project->image_path)) {
-            $data['image_path'] = $path;
-        }
-
-        $project->update($data);
+        $this->saveWithUploads($project, $data, [
+            'image_path' => [$request->file('image'), 'projects', 'image'],
+        ]);
 
         return redirect()->route('admin.projects.index')->with('status', 'Project updated.');
     }
 
     public function destroy(Project $project)
     {
-        $this->deleteUpload($project->image_path);
-        $project->delete();
+        $this->deleteWithUpload($project, 'image_path', 'projects');
 
         return redirect()->route('admin.projects.index')->with('status', 'Project removed.');
     }
 
-       private function validateData(Request $request): array
+    private function validateData(Request $request): array
     {
-        return $request->validate([
+        $data = $request->validate([
             'title' => 'required|string|max:150',
             'category' => 'nullable|string|max:100',
             'type' => 'required|in:software,hardware',
@@ -75,5 +70,11 @@ class ProjectController extends Controller
             'sort_order' => 'nullable|integer|min:0',
             'image' => 'nullable|image|max:4096',
         ]);
+
+        if (array_key_exists('sort_order', $data)) {
+            $data['sort_order'] ??= 0;
+        }
+
+        return $data;
     }
 }

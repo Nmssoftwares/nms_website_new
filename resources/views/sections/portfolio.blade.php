@@ -53,8 +53,8 @@
           @foreach($projects as $i => $project)
             <article class="fp-card" data-type="{{ $project->type }}">
               <div class="fp-media">
-                @if($project->imageUrl())
-                  <img src="{{ $project->imageUrl() }}" alt="{{ $project->title }}" loading="lazy">
+                @if($image = $project->cardImageUrl())
+                  <img src="{{ $image }}" alt="{{ $project->title }}" width="800" height="450" loading="lazy" decoding="async">
                 @endif
                 <div class="fp-num">{{ sprintf('%02d', $i + 1) }}</div>
                 <div class="fp-cat">{{ $project->typeLabel() }}@if($project->category) · {{ $project->category }}@endif</div>

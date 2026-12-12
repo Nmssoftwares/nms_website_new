@@ -3,11 +3,12 @@
 @section('title', 'Team members')
 
 @section('content')
+@php $filter = $active === null ? [] : ['category' => $active]; @endphp
 <div class="page-head">
   <h1>Team members</h1>
   <div class="head-actions">
     <a href="{{ route('admin.team-categories.index') }}" class="btn btn-outline">+ Add category</a>
-    <a href="{{ route('admin.employees.create', is_numeric($active) ? ['category' => $active] : []) }}" class="btn btn-primary">+ Add member</a>
+    <a href="{{ route('admin.employees.create', $filter) }}" class="btn btn-primary">+ Add member</a>
   </div>
 </div>
 
@@ -17,7 +18,7 @@
     <a href="{{ route('admin.employees.index', ['category' => $c->id]) }}"
        class="chip {{ (string) $active === (string) $c->id ? 'on' : '' }}">{{ $c->name }} {{ $c->employees_count }}</a>
   @endforeach
-  @if($uncategorized > 0)
+  @if($uncategorized > 0 || $active === 'none')
     <a href="{{ route('admin.employees.index', ['category' => 'none']) }}" class="chip {{ $active === 'none' ? 'on' : '' }}">Uncategorized {{ $uncategorized }}</a>
   @endif
 </div>
@@ -49,11 +50,11 @@
         <td>{{ $employee->sort_order }}</td>
         <td>
           <div class="actions">
-            <a href="{{ route('admin.employees.edit', $employee) }}" class="btn-outline">Edit</a>
+            <a href="{{ route('admin.employees.edit', ['employee' => $employee, ...$filter]) }}" class="btn-outline">Edit</a>
             @if($employee->is_locked)
               <span class="cat-tag muted" title="Fixed team member">🔒 Fixed</span>
             @else
-              <form method="POST" action="{{ route('admin.employees.destroy', $employee) }}" onsubmit="return confirm('Remove this team member?');">
+              <form method="POST" action="{{ route('admin.employees.destroy', ['employee' => $employee, ...$filter]) }}" onsubmit="return confirm('Remove this team member?');">
                 @csrf @method('DELETE')
                 <button type="submit" class="btn-danger">Delete</button>
               </form>

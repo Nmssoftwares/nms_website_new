@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\ContactMessage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
 
 class ContactController extends Controller
 {
@@ -20,24 +21,33 @@ class ContactController extends Controller
         }
 
         // For JavaScript requests Laravel answers validation problems as JSON (422) by itself.
-        $data = $request->validate([
-            'name'    => ['required', 'string', 'max:120'],
-            'email'   => ['required', 'email', 'max:190'],
-            'phone'   => ['nullable', 'string', 'max:40'],
-            'service' => ['nullable', 'string', 'max:120'],
-            'message' => ['required', 'string', 'max:5000'],
-        ]);
+        try {
+            $data = $request->validate([
+                'name'    => ['required', 'string', 'max:120'],
+                'email'   => ['required', 'email', 'max:190'],
+                'phone'   => ['nullable', 'string', 'max:40'],
+                'service' => ['nullable', 'string', 'max:120'],
+                'message' => ['required', 'string', 'max:5000'],
+            ]);
+        } catch (ValidationException $exception) {
+            throw $exception->redirectTo(route('home').'#contact-form');
+        }
 
         ContactMessage::create($data);
 
         return $this->done($request);
     }
 
+    public function token()
+    {
+        return response()->json(['token' => csrf_token()])->header('Cache-Control', 'no-store');
+    }
+
     /** JSON for the no-reload form, a normal redirect if JavaScript is off. */
     private function done(Request $request)
     {
         if ($request->expectsJson()) {
-            return response()->json(['message' => self::THANKS]);
+            return response()->json(['sent' => true, 'message' => self::THANKS]);
         }
 
         return redirect(url('/') . '#contact')->with('contact_success', self::THANKS);

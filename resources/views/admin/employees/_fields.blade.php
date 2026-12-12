@@ -1,4 +1,7 @@
-@php $e = $employee ?? null; @endphp
+@php
+  $e = $employee ?? null;
+  $selectedCategory = old('team_category_id', $e ? $e->team_category_id : ($filter['category'] ?? null));
+@endphp
 
 <div class="field">
   <label>Name</label>
@@ -17,7 +20,7 @@
   <select name="team_category_id">
     <option value="">Uncategorized</option>
     @foreach($categories as $c)
-      <option value="{{ $c->id }}" @selected((string) old('team_category_id', $e?->team_category_id ?? request('category')) === (string) $c->id)>{{ $c->name }}</option>
+      <option value="{{ $c->id }}" @selected((string) $selectedCategory === (string) $c->id)>{{ $c->name }}</option>
     @endforeach
   </select>
   <div class="field-note">Don't see the right one? <a href="{{ route('admin.team-categories.index') }}">Add a category</a> first.</div>

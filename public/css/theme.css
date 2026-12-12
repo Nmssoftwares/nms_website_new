@@ -81,12 +81,12 @@ nav{display:flex;align-items:center;justify-content:space-between;padding:14px 2
 .stat-label{color:var(--slate);font-size:.82rem;margin-top:4px;}
 
 /* ---------- scroll reveal (main.js adds .visible) ---------- */
-.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease;}
-.reveal.visible{opacity:1;transform:translateY(0);}
+.reveal{transition:opacity .6s ease,transform .6s ease;}
+.reveal.reveal-pending{opacity:0;transform:translateY(18px);}
 /* On phones and tablets very tall sections may never "enter" the screen enough
    for the scroll trigger, which left big blank gaps. Always show them there. */
 @media (max-width:1000px){
-  .reveal{opacity:1;transform:none;transition:none;}
+  .reveal.reveal-pending{opacity:1;transform:none;transition:none;}
 }
 
 /* ---------- sections ---------- */
@@ -140,10 +140,11 @@ footer a:hover{color:var(--nm-deep);}
 @media(max-width:860px){
   .section{padding:68px 0;}
   .hero{padding:64px 0 48px;}
-  .navlinks{display:none;}
-  .burger{display:block;}
-  /* mobile menu (shows if main.js adds .open to .navlinks) */
-  .navlinks.open{display:flex;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:flex-start;gap:18px;padding:22px 28px;background:rgba(255,255,255,.97);border-bottom:1px solid var(--line);box-shadow:var(--shadow-md);}
+  nav:not(.nav-enhanced){flex-wrap:wrap;}
+  nav:not(.nav-enhanced) .navlinks{width:100%;flex-wrap:wrap;gap:10px 18px;}
+  .nav-enhanced .navlinks{display:none;}
+  .nav-enhanced .burger{display:block;}
+  .nav-enhanced .navlinks.open{display:flex;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:flex-start;gap:18px;padding:22px 28px;background:rgba(255,255,255,.97);border-bottom:1px solid var(--line);box-shadow:var(--shadow-md);}
   .hero-inner{grid-template-columns:1fr;}
   #hero3d{opacity:.5;}
   .about-grid{grid-template-columns:1fr;gap:36px;}
@@ -181,7 +182,7 @@ footer a:hover{color:var(--nm-deep);}
 /* ---------- accessibility ---------- */
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto;}
-  .reveal{opacity:1;transform:none;transition:none;}
+  .reveal,.reveal.reveal-pending{opacity:1;transform:none;transition:none;}
   *{animation:none !important;transition:none !important;}
 }
 
@@ -357,5 +358,5 @@ html:not(.mode-light) .navlinks a:not(.nav-cta){color:rgba(255,255,255,.82);}
 html:not(.mode-light) .navlinks a:not(.nav-cta):hover,
 html:not(.mode-light) .navlinks a.active{color:#fff;}
 html:not(.mode-light) .burger{color:#fff;}
-html:not(.mode-light) .navlinks.open{background:rgba(8,13,32,.97);border-bottom-color:rgba(255,255,255,.12);}
-html:not(.mode-light) header .brand span{background:linear-gradient(120deg,color-mix(in srgb,var(--hdr-shade,var(--nm-b)) 55%,#fff),color-mix(in srgb,var(--hdr-shade,var(--nm-a)) 40%,#fff));-webkit-background-clip:text;background-clip:text;color:transparent;}s
+html:not(.mode-light) .nav-enhanced .navlinks.open{background:rgba(8,13,32,.97);border-bottom-color:rgba(255,255,255,.12);}
+html:not(.mode-light) header .brand span{background:linear-gradient(120deg,color-mix(in srgb,var(--hdr-shade,var(--nm-b)) 55%,#fff),color-mix(in srgb,var(--hdr-shade,var(--nm-a)) 40%,#fff));-webkit-background-clip:text;background-clip:text;color:transparent;}

@@ -27,6 +27,15 @@ class Project extends Model
         return $this->image_path ? asset('storage/' . $this->image_path) : null;
     }
 
+    public function cardImageUrl(): ?string
+    {
+        return match ($this->image_path) {
+            'projects/offnexa.png' => asset('images/offnexa-card.webp'),
+            'projects/omconstruction.png' => asset('images/omconstruction-card.webp'),
+            default => $this->imageUrl(),
+        };
+    }
+
     public function hasImage(): bool
     {
         return !empty($this->image_path);

@@ -17,7 +17,7 @@ class EmployeeController extends Controller
         $categories = TeamCategory::withCount('employees')
             ->orderBy('sort_order')->orderBy('name')->get();
 
-        $active = $request->query('category');
+        $active = $this->categoryFilter($request)['category'] ?? null;
 
         $employees = Employee::with('category')
             ->when($active === 'none', fn ($q) => $q->whereNull('team_category_id'))
@@ -33,9 +33,9 @@ class EmployeeController extends Controller
         ]);
     }
 
-    public function create()
+    public function create(Request $request)
     {
-        return view('admin.employees.create', ['categories' => $this->categories()]);
+        return view('admin.employees.create', ['categories' => $this->categories(), 'filter' => $this->categoryFilter($request)]);
     }
 
     public function store(Request $request)
@@ -43,20 +43,19 @@ class EmployeeController extends Controller
         $data = $this->validateData($request);
         unset($data['photo']);
 
-        if ($path = $this->replaceUpload($request, 'photo', 'employees')) {
-            $data['photo_path'] = $path;
-        }
+        $this->saveWithUploads(new Employee, $data, [
+            'photo_path' => [$request->file('photo'), 'employees', 'photo'],
+        ]);
 
-        Employee::create($data);
-
-        return redirect()->route('admin.employees.index')->with('status', 'Team member added.');
+        return redirect()->route('admin.employees.index', $this->categoryFilter($request))->with('status', 'Team member added.');
     }
 
-    public function edit(Employee $employee)
+    public function edit(Request $request, Employee $employee)
     {
         return view('admin.employees.edit', [
             'employee'   => $employee,
             'categories' => $this->categories(),
+            'filter'     => $this->categoryFilter($request),
         ]);
     }
 
@@ -65,26 +64,31 @@ class EmployeeController extends Controller
         $data = $this->validateData($request);
         unset($data['photo']);
 
-        if ($path = $this->replaceUpload($request, 'photo', 'employees', $employee->photo_path)) {
-            $data['photo_path'] = $path;
-        }
+        $this->saveWithUploads($employee, $data, [
+            'photo_path' => [$request->file('photo'), 'employees', 'photo'],
+        ]);
 
-        $employee->update($data);
-
-        return redirect()->route('admin.employees.index')->with('status', 'Team member updated.');
+        return redirect()->route('admin.employees.index', $this->categoryFilter($request))->with('status', 'Team member updated.');
     }
 
-    public function destroy(Employee $employee)
+    public function destroy(Request $request, Employee $employee)
     {
-        if ($employee->is_locked) {
-            return redirect()->route('admin.employees.index')
+        if (! $this->deleteWithUpload($employee, 'photo_path', 'employees')) {
+            return redirect()->route('admin.employees.index', $this->categoryFilter($request))
                 ->with('status', $employee->name . ' is a fixed team member and cannot be deleted.');
         }
 
-        $this->deleteUpload($employee->photo_path);
-        $employee->delete();
 
-        return redirect()->route('admin.employees.index')->with('status', 'Team member removed.');
+        return redirect()->route('admin.employees.index', $this->categoryFilter($request))->with('status', 'Team member removed.');
+    }
+
+    private function categoryFilter(Request $request): array
+    {
+        $category = $request->query('category');
+
+        return $category === 'none' || (is_string($category) && ctype_digit($category))
+            ? ['category' => $category]
+            : [];
     }
 
     private function categories()
@@ -94,7 +98,7 @@ class EmployeeController extends Controller
 
     private function validateData(Request $request): array
     {
-        return $request->validate([
+        $data = $request->validate([
             'name'             => 'required|string|max:120',
             'role'             => 'required|string|max:120',
             'team_category_id' => 'nullable|exists:team_categories,id',
@@ -105,5 +109,11 @@ class EmployeeController extends Controller
             'sort_order'       => 'nullable|integer|min:0',
             'photo'            => 'nullable|image|max:4096',
         ]);
+
+        if (array_key_exists('sort_order', $data)) {
+            $data['sort_order'] ??= 0;
+        }
+
+        return $data;
     }
 }

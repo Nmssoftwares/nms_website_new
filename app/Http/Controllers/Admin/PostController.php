@@ -28,11 +28,9 @@ class PostController extends Controller
         $data = $this->validateData($request);
         unset($data['featured_image']);
 
-        if ($path = $this->replaceUpload($request, 'featured_image', 'posts')) {
-            $data['featured_image'] = $path;
-        }
-
-        Post::create($data);
+        $this->saveWithUploads(new Post, $data, [
+            'featured_image' => [$request->file('featured_image'), 'posts', 'featured_image'],
+        ]);
 
         return redirect()->route('admin.posts.index')->with('status', 'Post created.');
     }
@@ -47,19 +45,16 @@ class PostController extends Controller
         $data = $this->validateData($request, $post->id);
         unset($data['featured_image']);
 
-        if ($path = $this->replaceUpload($request, 'featured_image', 'posts', $post->featured_image)) {
-            $data['featured_image'] = $path;
-        }
-
-        $post->update($data);
+        $this->saveWithUploads($post, $data, [
+            'featured_image' => [$request->file('featured_image'), 'posts', 'featured_image'],
+        ]);
 
         return redirect()->route('admin.posts.index')->with('status', 'Post updated.');
     }
 
     public function destroy(Post $post)
     {
-        $this->deleteUpload($post->featured_image);
-        $post->delete();
+        $this->deleteWithUpload($post, 'featured_image', 'posts');
 
         return redirect()->route('admin.posts.index')->with('status', 'Post deleted.');
     }

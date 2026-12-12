@@ -24,6 +24,8 @@
   </div>
 
   <div class="check-row" style="margin:0 0 20px;">
+    <input type="hidden" name="is_visible" value="0">
+    <input type="hidden" name="is_featured" value="0">
     <label><input type="checkbox" name="is_visible" value="1" {{ old('is_visible', $category->is_visible) ? 'checked' : '' }}> Show on the website</label>
     <label><input type="checkbox" name="is_featured" value="1" {{ old('is_featured', $category->is_featured) ? 'checked' : '' }}> Featured (first member shown as a large card)</label>
   </div>

@@ -15,6 +15,6 @@
       <a href="{{ route('home') }}#blog">Blog</a>
       <a href="{{ route('home') }}#contact" class="nav-cta">Contact Us</a>
     </div>
-    <button class="burger" aria-label="Toggle menu">☰</button>
+    <button class="burger" type="button" aria-label="Toggle menu" aria-controls="navlinks" aria-expanded="false">☰</button>
   </nav>
 </header>

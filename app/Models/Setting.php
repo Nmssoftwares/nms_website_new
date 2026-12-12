@@ -53,9 +53,14 @@ class Setting extends Model
 
     protected static function booted(): void
     {
-        // Whenever the settings are saved or deleted, throw away the cached copy.
-        static::saved(fn () => static::forgetCache());
-        static::deleted(fn () => static::forgetCache());
+        static::saving(function (Setting $setting) {
+            if ($setting->bg_mode === 'upload' && ! $setting->bg_image_path) {
+                $setting->bg_mode = 'demo';
+            }
+        });
+
+        static::saved(fn (Setting $setting) => $setting->getConnection()->afterCommit(fn () => static::forgetCache()));
+        static::deleted(fn (Setting $setting) => $setting->getConnection()->afterCommit(fn () => static::forgetCache()));
     }
 
     /** There's only ever one settings row; create it the first time. */

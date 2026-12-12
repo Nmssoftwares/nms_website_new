@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\Concerns\HandlesUploads;
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Validation\Rule;
 
 class SettingController extends Controller
@@ -22,7 +23,7 @@ class SettingController extends Controller
     {
         $demos = array_keys(Setting::demoImages());
 
-        $request->validate([
+        $data = $request->validate([
             'logo_dark'     => 'nullable|image|max:2048',
             'logo_light'    => 'nullable|image|max:2048',
             'logo_header_h' => 'nullable|integer|min:20|max:120',
@@ -45,70 +46,39 @@ class SettingController extends Controller
             'font_heading'  => ['required', Rule::in(Setting::FONTS)],
             'hero_text'       => ['required', Rule::in(Setting::HERO_TEXT)],
             'hero_text_color' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+            'header_shade_default' => 'nullable|boolean',
             'header_shade'    => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'header_design'   => ['required', Rule::in(Setting::HEADER_DESIGNS)],
         ]);
 
-        $setting = Setting::current();
-
-        // ---- Logos: one per mode ----
-        foreach (['dark', 'light'] as $m) {
-            $col = "logo_{$m}_path";
-            if ($path = $this->replaceUpload($request, "logo_{$m}", 'settings', $setting->$col)) {
-                $setting->$col = $path;
+        $attributes = Arr::except($data, ['logo_dark', 'logo_light', 'bg_image', 'remove_bg', 'header_shade_default']);
+        foreach (['logo_header_h', 'logo_footer_h', 'logo_admin_h'] as $column) {
+            $attributes[$column] = $request->filled($column) ? (int) $data[$column] : null;
+        }
+        foreach (['bg_dark_demo', 'bg_light_demo'] as $column) {
+            if (! $request->filled($column)) {
+                unset($attributes[$column]);
             }
         }
 
-        // ---- Logo sizes (height in px) ----
-        foreach (['header', 'footer', 'admin'] as $where) {
-            $col = "logo_{$where}_h";
-            $setting->$col = $request->filled($col) ? (int) $request->input($col) : null;
-        }
+        $attributes['theme_a'] = strtoupper($data['theme_a']);
+        $attributes['theme_b'] = strtoupper($data['theme_b']);
+        $attributes['hero_text_color'] = strtoupper($data['hero_text_color'] ?? Setting::DEFAULT_HERO_CUSTOM);
+        $attributes['header_shade'] = $request->boolean('header_shade_default') || ! $request->filled('header_shade')
+            ? null
+            : strtoupper($data['header_shade']);
 
-        // ---- Background: gallery photo per mode, or one uploaded photo, or none ----
-        $mode = $request->input('bg_mode');
-
-        if ($path = $this->replaceUpload($request, 'bg_image', 'settings', $setting->bg_image_path)) {
-            $setting->bg_image_path = $path;
-            $mode = 'upload'; // a freshly chosen photo always wins
+        if ($request->hasFile('bg_image')) {
+            $attributes['bg_mode'] = 'upload';
         } elseif ($request->boolean('remove_bg')) {
-            $this->deleteUpload($setting->bg_image_path);
-            $setting->bg_image_path = null;
+            $attributes['bg_image_path'] = null;
         }
 
-        if ($mode === 'upload' && ! $setting->bg_image_path) {
-            $mode = 'demo'; // nothing uploaded, so use the gallery
-        }
-
-        $setting->bg_mode       = $mode;
-        $setting->bg_dark_demo  = $request->input('bg_dark_demo')  ?: $setting->bg_dark_demo;
-        $setting->bg_light_demo = $request->input('bg_light_demo') ?: $setting->bg_light_demo;
-
-        $setting->bg_fit        = $request->input('bg_fit');
-        $setting->bg_position   = $request->input('bg_position');
-        $setting->bg_blur       = (int) $request->input('bg_blur');
-        $setting->bg_veil       = (int) $request->input('bg_veil');
-        $setting->bg_brightness = (int) $request->input('bg_brightness');
-        $setting->bg_saturation = (int) $request->input('bg_saturation');
-
-        $setting->theme_a       = strtoupper($request->input('theme_a'));
-        $setting->theme_b       = strtoupper($request->input('theme_b'));
-        $setting->font_body     = $request->input('font_body');
-        $setting->font_heading  = $request->input('font_heading');
-
-        $setting->hero_text       = $request->input('hero_text');
-        $setting->hero_text_color = strtoupper($request->input('hero_text_color') ?: Setting::DEFAULT_HERO_CUSTOM);
-
-        // Header shade: null = default look
-        if ($request->boolean('header_shade_default') || ! $request->filled('header_shade')) {
-            $setting->header_shade = null;
-        } else {
-            $setting->header_shade = strtoupper($request->input('header_shade'));
-        }
-
-        $setting->header_design = $request->input('header_design');
-
-        $setting->save(); // saving also clears the cached copy used by the public pages
+        $this->saveWithUploads(Setting::current(), $attributes, [
+            'logo_dark_path' => [$request->file('logo_dark'), 'settings', 'logo_dark'],
+            'logo_light_path' => [$request->file('logo_light'), 'settings', 'logo_light'],
+            'bg_image_path' => [$request->file('bg_image'), 'settings', 'bg_image'],
+        ]);
 
         return redirect()->route('admin.settings.edit')->with('status', 'Settings saved.');
     }

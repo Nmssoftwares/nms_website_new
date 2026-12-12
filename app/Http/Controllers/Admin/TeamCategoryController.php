@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\TeamCategory;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -41,20 +42,21 @@ class TeamCategoryController extends Controller
 
     public function destroy(TeamCategory $team_category)
     {
-        if ($team_category->employees()->where('is_locked', true)->exists()) {
-            return redirect()->route('admin.team-categories.index')
-                ->with('status', 'This category has fixed team members, so it cannot be deleted.');
+        $redirect = redirect()->route('admin.team-categories.index');
+
+        if (! $team_category->employees()->exists()) {
+            try {
+                $team_category->delete();
+
+                return $redirect->with('status', 'Category deleted.');
+            } catch (QueryException $exception) {
+                if (! $team_category->employees()->exists()) {
+                    throw $exception;
+                }
+            }
         }
 
-        if ($team_category->employees()->where('is_locked', true)->exists()) {
-            return redirect()->route('admin.team-categories.index')
-                ->with('status', 'This category has fixed team members, so it cannot be deleted.');
-        }
-
-        $team_category->delete();
-
-        return redirect()->route('admin.team-categories.index')
-            ->with('status', 'Category deleted. Its members are now uncategorized.');
+        return $redirect->withErrors(['category' => 'Move the team members to another category before deleting this one.']);
     }
 
     private function validated(Request $request): array
@@ -62,6 +64,8 @@ class TeamCategoryController extends Controller
         $data = $request->validate([
             'name'       => 'required|string|max:80',
             'sort_order' => 'nullable|integer|min:0',
+            'is_featured' => 'sometimes|boolean',
+            'is_visible' => 'sometimes|boolean',
         ]);
 
         $data['sort_order']  = $data['sort_order'] ?? 0;
