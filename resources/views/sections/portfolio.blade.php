@@ -28,9 +28,11 @@
           'title' => 'Embedded LCD Programming',
           'type' => 'hardware',
           'category' => 'Display Firmware',
-          'description' => 'We bring up compact LCD and TFT modules and program startup screens, status views, and diagnostics. The gallery pairs real 1.28-inch, 1.8-inch, and 2.8-inch module photos with different display demos.',
+          'description' => 'We bring up compact LCD and TFT modules and program startup screens, status views, and diagnostics.',
           'technologies' => ['Compact LCD / TFT', 'Display Bring-Up', 'Embedded Firmware'],
-          'lcdDemo' => true,
+          'image' => asset('images/portfolio/embedded-display.webp'),
+          'imageSize' => [1280, 720],
+          'imageAlt' => 'Embedded display module showing an app launcher, wired to a development board',
           'interest' => 'Embedded Firmware & Hardware Engineering',
         ],
       ]);
