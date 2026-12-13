@@ -25,7 +25,7 @@ class ProjectSeeder extends Seeder
                 'title'       => 'Offnexa — Office Management System',
                 'category'    => 'ERP · SaaS',
                 'type'        => 'software',
-                'description' => 'Offnexa brings HR, payroll, finance, inventory, visitors and helpdesk into one secure workspace. 24 connected modules (attendance, leave, payroll, recruitment, expense claims, invoicing, vendor payments, stock and assets, meeting rooms, CRM leads, BI reports) can be switched on per company. Role-based access for Super Admin, Company Admin and Employee, with the interface in English, Hindi and Gujarati.',
+                'description' => 'An office management platform that connects attendance, leave, payroll, finance, inventory and helpdesk workflows. Companies can enable the modules they need and manage access by role. The interface supports English, Hindi and Gujarati. We also developed the Offnexa mobile application.',
                 'tech_stack'  => 'Laravel, MySQL, Role-based Access, Multi-language',
                 'website_url' => 'https://offnexa.com',
                 'sort_order'  => 1,
@@ -36,10 +36,10 @@ class ProjectSeeder extends Seeder
                 'title'       => 'OM Construction — Tile & Granite Contractor Website',
                 'category'    => 'Business Website',
                 'type'        => 'software',
-                'description' => 'A lead-generating website for OM Construction, a Vadodara tile, kota stone, granite and epoxy flooring contractor serving clients since 2016. It includes service pages with quote requests, a filterable work gallery, a before/after comparison, client reviews, a flooring tips blog, FAQ and a WhatsApp enquiry form that sends leads straight to the owner.',
+                'description' => 'A website for a Vadodara tile, kota stone, granite and epoxy flooring contractor. Visitors can browse past work, compare before-and-after photos, and request a quote through WhatsApp.',
                 'tech_stack'  => 'Laravel, Responsive Design, WhatsApp Integration, SEO',
                 'website_url' => 'https://omconstructionworks.in',
-                'sort_order'  => 2,
+                'sort_order'  => 4,
                 'image_url'   => 'https://omconstructionworks.in/storage/seed/site/hero_bg.png',
                 'image_file'  => 'omconstruction.png',
             ],
@@ -54,6 +54,10 @@ class ProjectSeeder extends Seeder
 
             // Same title = update instead of creating a duplicate
             Project::updateOrCreate(['title' => $data['title']], $data);
+        }
+
+        foreach (require database_path('data/live-portfolio.php') as $project) {
+            Project::firstOrCreate(['title' => $project['title']], $project);
         }
     }
 

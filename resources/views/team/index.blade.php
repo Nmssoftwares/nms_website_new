@@ -1,23 +1,19 @@
 @extends('layouts.app')
 
-@section('title', 'Our team — NMS Softwares')
-@section('meta_description', 'Meet the professional team members behind NMS Softwares.')
+@section('landing', 'true')
+@section('title', 'Our Team | ' . config('branding.name'))
+@section('meta_description', 'Meet the project management, backend development and application development team at NMS Softwares.')
 
-@push('styles')
-<link rel="stylesheet" href="{{ asset('css/dark-zone.css') }}?v={{ @filemtime(public_path('css/dark-zone.css')) }}">
-<link rel="stylesheet" href="{{ asset('css/dark-rest.css') }}?v={{ @filemtime(public_path('css/dark-rest.css')) }}">
-<link rel="stylesheet" href="{{ asset('css/sections/team.css') }}?v={{ @filemtime(public_path('css/sections/team.css')) }}">
-<link rel="stylesheet" href="{{ asset('css/sections/team-page.css') }}?v={{ @filemtime(public_path('css/sections/team-page.css')) }}">
-@endpush
-
-@section('content')
 @php
-  $groups = $categories->map(fn ($c) => [
-      'key' => $c->slug, 'name' => $c->name, 'featured' => $c->is_featured, 'members' => $c->employees,
+  $groups = $categories->map(fn ($category) => [
+      'key' => $category->slug,
+      'name' => $category->name,
+      'featured' => $category->is_featured,
+      'members' => $category->employees,
   ]);
   if ($others->isNotEmpty()) {
       $groups->push([
-          'key' => 'others',
+          'key' => $categories->contains('slug', 'others') ? 'uncategorized' : 'others',
           'name' => $categories->isEmpty() ? 'Our Team' : 'More of Our Team',
           'featured' => false,
           'members' => $others,
@@ -25,93 +21,75 @@
   }
 @endphp
 
-{{-- ===== Hero ===== --}}
-<section class="section reveal post-hero kt-hero">
-  <div class="wrap">
-    <nav class="kt-crumb" aria-label="Breadcrumb">
-      <a href="{{ route('home') }}">Home</a><span>/</span><span>Our Team</span>
-    </nav>
-    <h1 class="grad-text kt-title">Meet our Professional Team Members</h1>
-    <p class="kt-intro">Our team comprises dynamic individuals who bring diverse expertise and unwavering dedication to every project. Each member is a vital piece of our collective success, contributing unique skills and perspectives to drive innovation and excellence.</p>
-    <div class="kt-hero-actions">
-      <a href="#ourExperts" class="btn btn-solid">Our Experts</a>
-      <a href="#nextSection" class="kt-scroll">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v14m0 0l-6-6m6 6l6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span>Scroll Down</span>
-      </a>
+@section('content')
+<main class="team-page" id="main-content" tabindex="-1">
+  <section class="team-hero" aria-labelledby="team-page-title">
+    <div class="shell">
+      <nav class="team-breadcrumb" aria-label="Breadcrumb">
+        <a href="{{ route('home') }}">Home</a>
+        <x-landing-icon name="chevron-right" />
+        <span aria-current="page">Team</span>
+      </nav>
+      <h1 id="team-page-title">Meet our team</h1>
+      <p>The people who manage projects and build software at {{ config('branding.name') }}</p>
+      <div class="actions hero-actions">
+        @if($groups->isNotEmpty())
+          <a href="#ourExperts" class="button button-primary">Explore the team <x-landing-icon name="arrow-right" /></a>
+        @endif
+        <a href="{{ route('home') }}#contact-form" class="button button-outline">Get in touch</a>
+      </div>
     </div>
-  </div>
-</section>
-
-<div id="ourExperts" class="kt-anchor"></div>
-<div id="nextSection" class="kt-anchor"></div>
-
-{{-- ===== Groups ===== --}}
-@forelse($groups as $g)
-  @php
-    $members = $g['members'];
-    $lead    = $g['featured'] ? $members->first() : null;
-    $rest    = $lead ? $members->slice(1) : $members;
-  @endphp
-
-  @if($lead)
-    @php $leadInitials = collect(explode(' ', $lead->name))->map(fn ($w) => mb_substr($w, 0, 1))->take(2)->join(''); @endphp
-    <section class="section reveal dz dzr kt-sec" id="team-{{ $g['key'] }}">
-      <div class="wrap">
-        <div class="kt-featured">
-          <div class="kt-featured-text">
-            <span class="kt-chip">{{ $g['name'] }}</span>
-            <h2>{{ $lead->name }}</h2>
-            <div class="tm-role">{{ $lead->role }}</div>
-            @if($lead->bio)
-              <p class="tm-bio">{{ $lead->bio }}</p>
-            @endif
-            @include('team._social', ['m' => $lead])
-          </div>
-          <div class="kt-featured-photo">
-            @if($lead->photo_path)
-              <img src="{{ $lead->photoUrl() }}" alt="{{ $lead->name }}">
-            @else
-              <div class="kt-initials">{{ strtoupper($leadInitials) }}</div>
-            @endif
-          </div>
-        </div>
-      </div>
-    </section>
-  @endif
-
-  @if($rest->isNotEmpty())
-    <section class="section reveal dz dzr kt-sec" id="team-{{ $g['key'] }}-members">
-      <div class="wrap">
-        <div class="kt-head"><h2>{{ $g['name'] }}</h2></div>
-        <div class="kt-grid">
-          @foreach($rest as $m)
-            @include('team._card', ['m' => $m])
-          @endforeach
-        </div>
-      </div>
-    </section>
-  @endif
-@empty
-  <section class="section reveal">
-    <div class="wrap"><p class="blog-index-lead">Our team page is being updated. Please check back soon.</p></div>
   </section>
-@endforelse
 
-{{-- ===== Call to action ===== --}}
-<section class="section reveal kt-cta-sec">
-  <div class="wrap">
-    <div class="kt-cta">
-      <div class="kt-cta-text">
-        <span>Don’t worry, our expert team will get in touch</span>
-        <h2>Still Confused?</h2>
-        <p>Contact our skilled IT staff to know more.</p>
+  <section class="band band-muted team-directory" id="ourExperts" aria-labelledby="nextSection">
+    <div class="shell">
+      <div class="section-heading heading-with-link">
+        <h2 id="nextSection">Team directory</h2>
+        @if($groups->count() > 1)
+          <nav class="team-directory-nav" aria-label="Team groups">
+            @foreach($groups as $group)
+              <a class="button button-outline" href="#team-{{ $group['key'] }}{{ $group['featured'] ? '' : '-members' }}">{{ $group['name'] }}</a>
+            @endforeach
+          </nav>
+        @endif
       </div>
-      <div class="kt-cta-actions">
-        <a href="{{ route('home') }}#contact" class="kt-btn-light">Contact Us</a>
-        <a href="mailto:info@nmssoftwares.com" class="kt-btn-ghost">info@nmssoftwares.com</a>
+
+      @forelse($groups as $group)
+        @php
+          $lead = $group['featured'] ? $group['members']->first() : null;
+          $members = $lead ? $group['members']->slice(1) : $group['members'];
+        @endphp
+        <section class="team-directory-group" aria-labelledby="team-group-title-{{ $group['key'] }}"
+          id="team-{{ $group['key'] }}{{ $lead ? '' : '-members' }}">
+          <h3 id="team-group-title-{{ $group['key'] }}">{{ $group['name'] }}</h3>
+          @if($lead)
+            @include('team._card', ['m' => $lead, 'directory' => true, 'featured' => true])
+          @endif
+          @if($members->isNotEmpty())
+            <div class="team-profile-grid" @if($lead) id="team-{{ $group['key'] }}-members" @endif>
+              @foreach($members as $m)
+                @include('team._card', ['m' => $m, 'directory' => true])
+              @endforeach
+            </div>
+          @endif
+        </section>
+      @empty
+        <p>Team profiles will be available here soon.</p>
+      @endforelse
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="team-contact-title">
+    <div class="shell closing-banner">
+      <div>
+        <h2 id="team-contact-title">Talk to our team</h2>
+        <p>Tell us what you’re building and where you need support.</p>
+      </div>
+      <div class="actions">
+        <a href="{{ route('home') }}#contact-form" class="button button-white">Discuss a project <x-landing-icon name="arrow-right" /></a>
+        <a href="mailto:info@nmssoftwares.com" class="button button-on-blue"><x-landing-icon name="mail" /> Email us</a>
       </div>
     </div>
-  </div>
-</section>
+  </section>
+</main>
 @endsection

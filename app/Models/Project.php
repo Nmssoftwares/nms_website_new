@@ -24,7 +24,12 @@ class Project extends Model
 
     public function imageUrl(): ?string
     {
-        return $this->image_path ? asset('storage/' . $this->image_path) : null;
+        return match ($this->image_path) {
+            'images/portfolio/transport-management.webp',
+            'images/portfolio/kanika-tailors.webp' => asset($this->image_path),
+            null, '' => null,
+            default => asset('storage/' . $this->image_path),
+        };
     }
 
     public function cardImageUrl(): ?string

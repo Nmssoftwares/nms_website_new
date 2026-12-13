@@ -21,6 +21,10 @@
     @case('chart') <path d="M3 3v18h18M8 16v-3m5 3V8m5 8V5"/> @break
     @case('cloud') <path d="M18 10h-1.3A7 7 0 1 0 10 20h8a5 5 0 0 0 0-10Z"/> @break
     @case('cpu') <rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/> @break
+    @case('bolt') <path d="m13 2-9 12h7l-1 8 10-12h-7l1-8Z"/> @break
+    @case('camera') <path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="3.5"/> @break
+    @case('pause') <path d="M9 5v14m6-14v14"/> @break
+    @case('play') <path d="m8 5 12 7-12 7Z"/> @break
     @case('workflow') <rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="15" width="6" height="6" rx="1"/><path d="M9 6h6a3 3 0 0 1 3 3v6M6 9v6a3 3 0 0 0 3 3h6"/> @break
     @case('mail') <rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/> @break
     @case('shield') <path d="M12 22s7-3 7-9V6l-7-3-7 3v7c0 6 7 9 7 9Z"/><path d="m9 12 2 2 4-4"/> @break

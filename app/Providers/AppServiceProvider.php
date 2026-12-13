@@ -41,9 +41,12 @@ class AppServiceProvider extends ServiceProvider
             $setting = null; // settings table not migrated yet
         }
 
+        $logoPath = $setting?->logo_light_path ?: $setting?->logo_path;
+        $usesDefaultLogo = in_array($logoPath, [null, '', 'logo.png', 'images/logos/logo-light.png'], true);
+
         return [
             'siteLogo'      => $setting?->logoUrl(),
-            'landingLogo'   => $setting?->logoUrl('light'),
+            'landingLogo'   => $usesDefaultLogo ? asset(config('branding.logo')) : $setting->logoUrl('light'),
             'bgImage'       => $setting?->bgImageUrl(),
             'bgStyle'       => $setting?->bgStyle() ?? '',
             'bgVeil'        => $setting?->bgVeil() ?? '0.55',

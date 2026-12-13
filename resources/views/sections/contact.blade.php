@@ -1,7 +1,8 @@
-<section class="band" id="contact" aria-labelledby="contact-title">
+<section class="band contact-section" id="contact" aria-labelledby="contact-title">
+  <img class="contact-backdrop" src="{{ asset('images/backgrounds/contact-engineering-daylight.webp') }}" alt="" width="1774" height="887" loading="lazy" decoding="async">
   <div class="shell contact-layout">
-    <div>
-      <h2 id="contact-title">Contact NMS Softwares</h2>
+    <div class="contact-copy">
+      <h2 id="contact-title">Contact Us</h2>
       <p class="section-lead">Tell us what you’re building, what needs to change, and where you need support.</p>
       <ul class="contact-methods">
         <li><a href="mailto:info@nmssoftwares.com"><span class="icon-tile"><x-landing-icon name="mail" /></span><span><small>Email us</small><strong>info@nmssoftwares.com</strong></span></a></li>
@@ -54,9 +55,16 @@
           <label for="c-service">Service</label>
           <select id="c-service" @error('service') aria-invalid="true" aria-describedby="c-service-error" @enderror name="service">
             <option value="">Select a service</option>
-            @foreach($services as [, $svc])
-              <option value="{{ $svc }}" @selected(old('service') === $svc)>{{ $svc }}</option>
-            @endforeach
+            <optgroup label="Embedded Systems Engineering">
+              @foreach($engineeringServices as $service)
+                <option value="{{ $service['title'] }}" @selected(old('service') === $service['title'])>{{ $service['title'] }}</option>
+              @endforeach
+            </optgroup>
+            <optgroup label="Software &amp; Digital Services">
+              @foreach($services as [, $svc])
+                <option value="{{ $svc }}" @selected(old('service') === $svc)>{{ $svc }}</option>
+              @endforeach
+            </optgroup>
           </select>
           @error('service')<div class="err" id="c-service-error" data-contact-error>{{ $message }}</div>@enderror
         </div>

@@ -9,12 +9,13 @@ $testimonials = [
 ];
 @endphp
 
-<section class="band band-muted" id="testimonials" aria-labelledby="testimonials-title">
+<section class="band band-muted light-section" id="testimonials" aria-labelledby="testimonials-title">
+  <img class="light-section-photo" src="{{ asset('images/backgrounds/client-feedback-daylight.webp') }}" alt="" width="1774" height="887" loading="lazy" decoding="async">
   <div class="shell">
     <div class="section-heading"><h2 id="testimonials-title">What Our Clients Say</h2></div>
-    <div class="three-grid">
+    <div class="testimonials-layout">
       @foreach($testimonials as $testimonial)
-        <figure class="content-card quote-card">
+        <figure @class(['quote-card', 'content-card quote-featured' => $loop->first, 'quote-secondary' => !$loop->first])>
           <blockquote>{{ $testimonial['text'] }}</blockquote>
           <figcaption>
             <span class="icon-tile" aria-hidden="true">{{ $testimonial['initials'] }}</span>

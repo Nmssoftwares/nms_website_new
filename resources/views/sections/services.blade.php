@@ -1,75 +1,95 @@
-@php
-  $total = sprintf('%02d', count($services));
-@endphp
-
-<section class="band band-muted" id="services" aria-labelledby="services-title">
+<section class="band band-muted light-section" id="services" aria-labelledby="services-title">
+  <img class="light-section-photo" src="{{ asset('images/backgrounds/embedded-services-daylight.webp') }}" alt="" width="1774" height="887" loading="lazy" decoding="async">
   <div class="shell">
-    <div class="section-heading service-heading">
+    <div class="section-heading">
       <h2 id="services-title">Our Premium Services</h2>
-      <div class="service-controls" role="group" aria-label="Service navigation">
-        <button class="icon-button" type="button" data-service-step="-1" aria-label="Previous service"><x-landing-icon name="chevron-left" /></button>
-        <output class="service-count" aria-label="Selected service number"><strong data-service-count>02</strong> / {{ $total }}</output>
-        <button class="icon-button" type="button" data-service-step="1" aria-label="Next service"><x-landing-icon name="chevron-right" /></button>
-      </div>
+      <p class="section-lead">Embedded systems consulting and development for industrial clients and product teams, from firmware and PCB design through board bring-up, Linux integration, and troubleshooting.</p>
     </div>
 
-    <div class="service-tabs" role="tablist" aria-label="Our services">
-      @foreach($services as $index => [$icon, $title])
-        <button class="service-tab" type="button" role="tab" id="service-{{ $index + 1 }}" aria-controls="service-panel-{{ $index + 1 }}" aria-selected="{{ $index === 1 ? 'true' : 'false' }}" tabindex="{{ $index === 1 ? 0 : -1 }}">
-          <span class="icon-tile"><x-landing-icon :name="$icon" /></span>
-          <span>
-            <span class="tab-index">{{ sprintf('%02d', $index + 1) }}/{{ $total }}</span>
-            <span class="tab-title">{{ $title }}</span>
-          </span>
-        </button>
+    <div class="service-grid">
+      @foreach($engineeringServices as $service)
+        <article class="content-card service-card" id="{{ $service['id'] }}">
+          <div class="service-card-heading">
+            <span class="icon-tile"><x-landing-icon :name="$service['icon']" /></span>
+            <h3 id="{{ $service['id'] }}-title">{{ $service['title'] }}</h3>
+          </div>
+          <p>{{ $service['description'] }}</p>
+          <ul class="check-list">
+            @foreach($service['highlights'] as $highlight)
+              <li><x-landing-icon name="check" />{{ $highlight }}</li>
+            @endforeach
+          </ul>
+          <details class="service-details">
+            <summary class="text-link" aria-labelledby="{{ $service['id'] }}-details-label {{ $service['id'] }}-title">
+              <span id="{{ $service['id'] }}-details-label">View Details</span>
+              <x-landing-icon name="chevron-right" />
+            </summary>
+            <div class="service-details-body">
+              @foreach($service['details'] as $title => $description)
+                <div>
+                  <h4>{{ $title }}</h4>
+                  <p>{{ $description }}</p>
+                </div>
+              @endforeach
+            </div>
+          </details>
+          <a href="#contact-form" class="text-link service-inquiry" data-service-interest="{{ $service['title'] }}" aria-label="Discuss {{ $service['title'] }}">
+            Discuss your project <x-landing-icon name="arrow-right" />
+          </a>
+        </article>
       @endforeach
     </div>
 
-    @foreach($services as $index => [$icon, $title, $description, $items, $previewTitle, $previewSteps])
-      <div class="service-panel" id="service-panel-{{ $index + 1 }}" role="tabpanel" aria-labelledby="service-{{ $index + 1 }}" tabindex="0" @if($index !== 1) hidden @endif>
-        <div class="service-copy">
-          <span class="icon-tile"><x-landing-icon :name="$icon" /></span>
-          <h3>{{ $title }}</h3>
-          <p>{{ $description }}</p>
-          <h4>What's Included</h4>
-          <ul class="check-list service-list">
-            @foreach($items as $item)
-              <li><x-landing-icon name="check" />{{ $item }}</li>
-            @endforeach
-          </ul>
-          <div class="actions">
-            <a href="#contact-form" class="button button-primary" data-service-interest="{{ $title }}">Get Started <x-landing-icon name="arrow-right" /></a>
-            <a href="tel:+919558488409" class="button button-outline">Talk to us</a>
-          </div>
-        </div>
-        <div class="preview-surface service-preview">
-          <figure class="mock-window">
-            <figcaption class="mock-toolbar">
-              <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-              <span>{{ $previewTitle }}</span>
-              <span class="mock-label">Preview</span>
-            </figcaption>
-            <div class="preview-body">
-              <div class="preview-sidebar" aria-hidden="true">
-                <x-landing-icon name="window" />
-                <x-landing-icon name="layers" />
-                <x-landing-icon name="chart" />
-              </div>
-              <div class="preview-main">
-                <div class="preview-cover">
-                  <strong>{{ $previewTitle }}</strong>
-                  <x-landing-icon :name="$icon" />
-                </div>
-                <ul class="preview-modules">
-                  @foreach($previewSteps as $step)
-                    <li><x-landing-icon :name="['layers', 'workflow', 'chart'][$loop->index]" /><span>{{ $step }}</span></li>
-                  @endforeach
-                </ul>
-              </div>
-            </div>
-          </figure>
-        </div>
+    <section class="service-subsection technology-section" aria-labelledby="technologies-title">
+      <img class="technology-backdrop" src="{{ asset('images/backgrounds/embedded-displays-neutral.webp') }}" alt="" width="1774" height="887" loading="lazy" decoding="async">
+      <div class="section-heading">
+        <h3 id="technologies-title">Technologies &amp; Platforms</h3>
       </div>
-    @endforeach
+      <dl class="technology-grid">
+        @foreach([
+          'Processors & controllers' => 'STM32 microcontrollers, STM32MP13, NXP i.MX93, NXP i.MX8',
+          'Embedded software' => 'Embedded C/C++, bare-metal firmware, RTOS, embedded Linux, Yocto Project, Linux Device Tree and drivers',
+          'Interfaces & protocols' => 'I2C, SPI, UART, USB, Ethernet, RMII/RGMII, Modbus RTU/TCP, Zigbee, OCPP 1.6J, OCPP 2.0',
+          'Applications' => 'Industrial IoT gateways, POS devices, smart metering, CMOS cameras, image processing, EV charging, BLDC motors, industrial automation and robotics',
+        ] as $label => $technologies)
+          <div class="content-card technology-item" data-detail-motion>
+            <dt>{{ $label }}</dt>
+            <dd>{{ $technologies }}</dd>
+          </div>
+        @endforeach
+      </dl>
+    </section>
+
+    <section class="service-subsection software-section light-section" aria-labelledby="software-services-title">
+      <img class="light-section-photo" src="{{ asset('images/backgrounds/digital-services-daylight.webp') }}" alt="" width="1774" height="887" loading="lazy" decoding="async">
+      <div class="section-heading heading-with-link">
+        <h3 id="software-services-title">Software &amp; Digital Services</h3>
+        <a href="tel:+919558488409" class="text-link">Talk to us <x-landing-icon name="phone" /></a>
+      </div>
+      <div class="software-service-list">
+        @foreach($services as [$icon, $title, $description, $items])
+          <details class="software-service" name="software-services" id="service-{{ $loop->iteration }}" tabindex="-1">
+            <summary>
+              <h4>
+                <span class="icon-tile"><x-landing-icon :name="$icon" /></span>
+                <span>{{ $title }}</span>
+                <x-landing-icon class="software-chevron" name="chevron-right" />
+              </h4>
+            </summary>
+            <div class="software-service-body">
+              <p>{{ $description }}</p>
+              <ul class="check-list">
+                @foreach($items as $item)
+                  <li><x-landing-icon name="check" />{{ $item }}</li>
+                @endforeach
+              </ul>
+              <a href="#contact-form" class="text-link service-inquiry" data-service-interest="{{ $title }}" aria-label="Get started with {{ $title }}">
+                Get Started <x-landing-icon name="arrow-right" />
+              </a>
+            </div>
+          </details>
+        @endforeach
+      </div>
+    </section>
   </div>
 </section>
