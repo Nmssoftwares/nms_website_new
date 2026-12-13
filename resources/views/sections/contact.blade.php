@@ -62,7 +62,7 @@
             </optgroup>
             <optgroup label="Software &amp; Digital Services">
               @foreach($services as [, $svc])
-                <option value="{{ $svc }}" @selected(old('service') === $svc)>{{ $svc }}</option>
+                <option value="{{ $svc }}" @selected(old('service', request('service')) === $svc)>{{ $svc }}</option>
               @endforeach
             </optgroup>
           </select>

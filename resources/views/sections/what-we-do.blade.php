@@ -14,7 +14,7 @@
           <span class="icon-tile"><x-landing-icon :name="$icon" /></span>
           <h3>{{ $title }}</h3>
           <p>{{ $description }}</p>
-          <a href="#contact" class="text-link" aria-label="Talk to us about {{ $title }}">Talk to us <x-landing-icon name="arrow-right" /></a>
+          <a href="{{ route('contact') }}" class="text-link" aria-label="Talk to us about {{ $title }}">Talk to us <x-landing-icon name="arrow-right" /></a>
         </article>
       @endforeach
     </div>

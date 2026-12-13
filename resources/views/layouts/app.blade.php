@@ -6,8 +6,13 @@
 <title>@yield('title', 'NMS Softwares — GenAI, Cybersecurity & Engineering')</title>
 <meta name="description" content="@yield('meta_description', 'NMS Softwares and Innovation India Pvt. Ltd. — GenAI, cybersecurity and engineering solutions for healthcare, robotics and enterprise.')">
 @hasSection('landing')
-<link rel="icon" type="image/jpeg" href="{{ asset(config('branding.logo')) }}">
+<link rel="icon" href="{{ asset('favicon.ico') }}?v=2" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32x32.png') }}?v=2">
+<link rel="icon" type="image/png" sizes="16x16" href="{{ asset('favicon-16x16.png') }}?v=2">
+<link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}?v=2">
 <link rel="stylesheet" href="{{ asset('css/landing.css') }}?v={{ filemtime(public_path('css/landing.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/landing-b.css') }}?v={{ @filemtime(public_path('css/landing-b.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/hero-glass.css') }}?v={{ @filemtime(public_path('css/hero-glass.css')) }}">
 @else
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,6 +27,7 @@
 @endif
 </head>
 <body id="top">
+<div class="scroll-progress" data-scroll-progress aria-hidden="true"></div>
 
 @include($__env->hasSection('landing') ? 'landing.header' : 'partials.header')
 

@@ -30,7 +30,7 @@ class ContactController extends Controller
                 'message' => ['required', 'string', 'max:5000'],
             ]);
         } catch (ValidationException $exception) {
-            throw $exception->redirectTo(route('home').'#contact-form');
+            throw $exception->redirectTo(route('contact').'#contact-form');
         }
 
         ContactMessage::create($data);
@@ -50,6 +50,6 @@ class ContactController extends Controller
             return response()->json(['sent' => true, 'message' => self::THANKS]);
         }
 
-        return redirect(url('/') . '#contact')->with('contact_success', self::THANKS);
+        return redirect(route('contact') . '#contact-form')->with('contact_success', self::THANKS);
     }
 }

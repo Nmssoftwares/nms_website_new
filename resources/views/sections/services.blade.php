@@ -33,7 +33,7 @@
               @endforeach
             </div>
           </details>
-          <a href="#contact-form" class="text-link service-inquiry" data-service-interest="{{ $service['title'] }}" aria-label="Discuss {{ $service['title'] }}">
+          <a href="{{ route('contact', ['service' => $service['title']]) }}#contact-form" class="text-link service-inquiry" data-service-interest="{{ $service['title'] }}" aria-label="Discuss {{ $service['title'] }}">
             Discuss your project <x-landing-icon name="arrow-right" />
           </a>
         </article>
@@ -83,7 +83,7 @@
                   <li><x-landing-icon name="check" />{{ $item }}</li>
                 @endforeach
               </ul>
-              <a href="#contact-form" class="text-link service-inquiry" data-service-interest="{{ $title }}" aria-label="Get started with {{ $title }}">
+              <a href="{{ route('contact', ['service' => $title]) }}#contact-form" class="text-link service-inquiry" data-service-interest="{{ $title }}" aria-label="Get started with {{ $title }}">
                 Get Started <x-landing-icon name="arrow-right" />
               </a>
             </div>

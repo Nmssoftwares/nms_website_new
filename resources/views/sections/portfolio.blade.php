@@ -9,10 +9,7 @@
         'technologies' => $project->techStackList(),
         'image' => $project->cardImageUrl(),
         'website' => $project->website_url,
-        'gallery' => rtrim($project->website_url ?? '', '/') === 'https://offnexa.com' ? [
-          [asset('images/portfolio/offnexa-mobile.webp'), 'Offnexa public website on mobile'],
-          [asset('images/portfolio/offnexa-modules.webp'), 'Offnexa public module overview on mobile'],
-        ] : [],
+        'gallery' => [],
       ])->concat([
         [
           'title' => 'UFACTORY xArm 6 Integration',

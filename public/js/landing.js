@@ -87,7 +87,7 @@ const contactService = document.getElementById('c-service');
 document.querySelectorAll('[data-service-interest]').forEach(link => {
   link.addEventListener('click', event => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    contactService.value = link.dataset.serviceInterest;
+    if (contactService) contactService.value = link.dataset.serviceInterest;
   });
 });
 
@@ -253,3 +253,91 @@ document.querySelectorAll('[data-project-gallery]').forEach(gallery => {
     });
   });
 });
+/* ===== Step 1: scroll progress + reveal on scroll ===== */
+const scrollBar = document.querySelector('[data-scroll-progress]');
+if (scrollBar) {
+  const updateProgress = () => {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    scrollBar.style.transform = `scaleX(${max > 0 ? Math.min(1, window.scrollY / max) : 0})`;
+  };
+  window.addEventListener('scroll', updateProgress, {passive: true});
+  window.addEventListener('resize', updateProgress);
+  updateProgress();
+}
+
+const revealMotionOk = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (revealMotionOk && 'IntersectionObserver' in window) {
+  const groups = [
+    ['.section-heading', null],
+    ['.about-copy', 'left'],
+    ['.work-grid > *', null],
+    ['.service-card', null],
+    ['.technology-item', null],
+    ['.blog-grid > *', null],
+    ['.contact-layout > *', null],
+    ['.home-about-copy', 'left'],
+    ['.home-about-media', 'right'],
+    ['.home-service-card', null],
+    ['.how-step', null],
+    ['.faq-intro', 'left'],
+    ['.faq-item', null],
+    ['#team .content-card, #team article', null],
+    ['#testimonials article, #testimonials blockquote', null],
+  ];
+
+  groups.forEach(([selector, direction]) => {
+    document.querySelectorAll(selector).forEach((element, index) => {
+      if (element.closest('#portfolio-track') || element.hasAttribute('data-reveal')) return;
+      element.setAttribute('data-reveal', direction || '');
+      element.style.setProperty('--reveal-delay', `${(index % 4) * 90}ms`);
+    });
+  });
+
+  document.documentElement.classList.add('js-reveal');
+
+  const revealObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('is-revealed');
+      revealObserver.unobserve(entry.target);
+      // after it has faded in, release the element so hover effects can move it freely
+      window.setTimeout(() => entry.target.removeAttribute('data-reveal'), 1100);
+    });
+  }, {threshold: 0.12, rootMargin: '0px 0px -6% 0px'});
+
+  document.querySelectorAll('[data-reveal]').forEach(element => revealObserver.observe(element));
+}
+const heroB = document.querySelector('[data-hero-b]');
+if (heroB) {
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      heroB.classList.toggle('hero-b-paused', !entry.isIntersecting);
+    }).observe(heroB);
+  }
+
+  const heroTilt = heroB.querySelector('[data-hero-tilt]');
+  if (heroTilt
+    && window.matchMedia('(hover: hover)').matches
+    && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const scene = heroTilt.querySelector('.hb-scene');
+    let targetX = 0, targetY = 0, currentX = 0, currentY = 0, frame = 0;
+
+    const ease = () => {
+      currentX += (targetX - currentX) * .04;
+      currentY += (targetY - currentY) * .04;
+      scene.style.setProperty('--px', currentX.toFixed(3));
+      scene.style.setProperty('--py', currentY.toFixed(3));
+      const moving = Math.abs(targetX - currentX) > .001 || Math.abs(targetY - currentY) > .001;
+      frame = moving ? requestAnimationFrame(ease) : 0;
+    };
+    const start = () => { if (!frame) frame = requestAnimationFrame(ease); };
+
+    heroB.addEventListener('pointermove', event => {
+      const box = heroB.getBoundingClientRect();
+      targetX = ((event.clientX - box.left) / box.width - .5) * 2;
+      targetY = ((event.clientY - box.top) / box.height - .5) * 2;
+      start();
+    });
+    heroB.addEventListener('pointerleave', () => { targetX = 0; targetY = 0; start(); });
+  }
+}

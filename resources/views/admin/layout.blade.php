@@ -4,11 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>@yield('title', 'Admin') — NMS Softwares</title>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ asset('css/admin-layout.css') }}?v={{ @filemtime(public_path('css/admin-layout.css')) }}">
 <link rel="stylesheet" href="{{ asset('css/admin-theme.css') }}?v={{ @filemtime(public_path('css/admin-theme.css')) }}">
 @stack('styles')
 @include('partials.theme')
+<link rel="stylesheet" href="{{ asset('css/admin-landing.css') }}?v={{ @filemtime(public_path('css/admin-landing.css')) }}">
 </head>
 <body>
 <div class="shell">

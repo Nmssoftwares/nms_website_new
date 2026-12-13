@@ -1,50 +1,46 @@
 @extends('layouts.app')
 
-@section('title', 'Blog — NMS Softwares')
+@section('landing', 'true')
+@section('title', 'Blog | ' . config('branding.name'))
 @section('meta_description', 'Notes on GenAI, cybersecurity and robotics from the NMS Softwares team.')
 
+@push('styles')
+<link rel="stylesheet" href="{{ asset('css/blog-landing.css') }}?v={{ @filemtime(public_path('css/blog-landing.css')) }}">
+@endpush
+
 @section('content')
+<main id="main-content" tabindex="-1">
+  @include('landing.page-banner', [
+    'title' => 'Blog',
+    'heading' => 'From the blog',
+    'lead' => 'Writing on GenAI, cybersecurity and robotics from the NMS Softwares team.',
+  ])
 
-<section class="section reveal post-hero blog-index-hero">
-  <div class="wrap">
-    <div class="index">Blog</div>
-    <h1 class="grad-text blog-index-title">From the blog</h1>
-    <p class="blog-index-lead">Writing on GenAI, cybersecurity and robotics from the NMS Softwares team.</p>
-  </div>
-</section>
-
-<section class="section reveal blog-index-list">
-  <div class="wrap">
-    <div class="blog-grid">
-      @forelse($posts as $post)
-        <a href="{{ route('blog.show', $post->slug) }}" class="blog-card">
-          @if($post->featuredImageUrl())
-            <img class="blog-card-img" src="{{ $post->featuredImageUrl() }}" alt="{{ $post->title }}" loading="lazy">
-          @endif
-          <div class="date">{{ $post->published_at?->format('M j, Y') }}</div>
-          <h3>{{ $post->title }}</h3>
-          <p>{{ $post->excerpt }}</p>
-          <div class="read">Read post →</div>
-        </a>
-      @empty
-        @for($i = 0; $i < 3; $i++)
-          <div class="blog-card">
-            <div class="blog-card-img blog-card-img--skel">
-              <svg class="fp-skel-icon" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-            </div>
-            <div class="sk-date"></div>
-            <div class="sk-heading"></div>
-            <div class="sk-line"></div>
-            <div class="sk-line sk-line--70"></div>
-          </div>
-        @endfor
-      @endforelse
+  <section class="band band-muted" aria-label="Blog posts">
+    <div class="shell">
+      @if($posts->isNotEmpty())
+        <div class="three-grid blog-grid">
+          @foreach($posts as $post)
+            <article class="content-card blog-card">
+              @if($post->featuredImageUrl())
+                <img class="blog-card-img" src="{{ $post->featuredImageUrl() }}" alt="{{ $post->title }}" loading="lazy">
+              @endif
+              @if($post->published_at)
+                <time datetime="{{ $post->published_at->toDateString() }}">{{ $post->published_at->format('M j, Y') }}</time>
+              @endif
+              <h3>{{ $post->title }}</h3>
+              @if($post->excerpt)<p>{{ $post->excerpt }}</p>@endif
+              <a href="{{ route('blog.show', $post->slug) }}" class="text-link" aria-label="Read {{ $post->title }}">Read post <x-landing-icon name="arrow-right" /></a>
+            </article>
+          @endforeach
+        </div>
+        {{ $posts->links('landing.pagination') }}
+      @else
+        <p class="blog-empty">No posts have been published yet. Please check back soon.</p>
+      @endif
     </div>
+  </section>
 
-    <div class="pagination">
-      {{ $posts->links() }}
-    </div>
-  </div>
-</section>
-
+  @include('landing.callout')
+</main>
 @endsection
