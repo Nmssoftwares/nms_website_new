@@ -226,3 +226,41 @@
 @keyframes av-blink { 0%, 100% { opacity: .35; } 40%, 70% { opacity: 1; } }
 @media (max-width: 480px) { .av-ai { width: 64%; } }
 @media (prefers-reduced-motion: reduce) { .av-box, .av-scan { animation: none; } }
+
+/* ===== Home hero: blue glass theme + photo slideshow (no 3D cards) ===== */
+.landing-hero {
+  --hero-shade: linear-gradient(100deg, rgba(10,27,66,.93) 0%, rgba(16,48,106,.8) 38%, rgba(29,75,146,.46) 70%, rgba(47,102,179,.22) 100%);
+  --hero-cycle: 28s; /* time for the full photo loop: smaller = faster */
+  padding-top: calc(var(--header-height) + clamp(1.5rem, 3.5vw, 3rem));
+  background-color: #0d2a57;
+  border-bottom: 0;
+}
+.landing-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse 45% 70% at 80% 60%, rgba(96,160,240,.3), transparent 70%);
+}
+.landing-hero .hero-b-tag {
+  margin-bottom: 1.1rem;
+  border-color: rgba(255,255,255,.3);
+  background: rgba(10,27,66,.45);
+  color: #b4d8ff;
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+.landing-hero .hero-proof {
+  align-self: center;
+  border: 1px solid rgba(255,255,255,.34);
+  background: linear-gradient(150deg, rgba(255,255,255,.24) 0%, rgba(255,255,255,.07) 55%, rgba(255,255,255,.12) 100%);
+  box-shadow: 0 30px 50px -24px rgba(4,16,50,.6), inset 0 1px 0 rgba(255,255,255,.4);
+}
+.landing-hero .hero-proof > p { color: #fff; }
+.landing-hero .hero-proof dt { color: #dbe9ff; }
+@media (max-width: 860px) {
+  .landing-hero {
+    --hero-shade: linear-gradient(180deg, rgba(10,27,66,.95), rgba(16,48,106,.84) 55%, rgba(29,75,146,.5));
+  }
+  .landing-hero .hero-proof { justify-self: start; }
+}

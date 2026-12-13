@@ -12,7 +12,7 @@
 
 @section('content')
 <main id="main-content" tabindex="-1">
-  @include('sections.hero')
+  @include('sections.home-hero')
   @include('sections.ticker')
   @include('sections.home-about')
   @include('sections.home-services')
